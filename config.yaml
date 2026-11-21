@@ -1,0 +1,30 @@
+# Test Queue configuration. Every tunable lives here.
+# After changing lane parallelism, run the launcher again (or `tq status`
+# keeps working, but the new parallelism is applied by the launcher).
+
+lanes:
+  gpu:
+    parallel: 1                  # must stay 1: one GPU
+    wait_timeout_seconds: 7200   # how long a job waits in its slot for RAM/VRAM
+  cpu:
+    parallel: 1                  # raise when the machine has RAM to spare
+    wait_timeout_seconds: 3600
+
+resources:
+  min_free_ram_mb: 2048          # both lanes wait until this much RAM is free
+  min_free_vram_mb: 2048         # gpu lane only (nvidia-smi memory.free)
+  poll_interval_seconds: 15      # how often a waiting job re-checks
+
+paths:                           # relative paths resolve against this file's folder
+  results_dir: results
+  jobs_dir: state/jobs
+
+result:
+  log_tail_lines: 30             # last N output lines kept in the result file
+
+status:
+  refresh_seconds: 3             # live view refresh
+  max_finished: 15               # finished jobs shown unless --all
+
+daemon:
+  start_timeout_seconds: 15      # launcher waits this long for pueued to answer

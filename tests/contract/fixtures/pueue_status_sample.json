@@ -1,0 +1,130 @@
+{
+ "tasks": {
+  "0": {
+   "id": 0,
+   "created_at": "2026-11-21T09:33:44.986480600-08:00",
+   "original_command": "echo ok",
+   "command": "echo ok",
+   "path": "C:\\Users\\Admin",
+   "envs": {},
+   "group": "tqprobe",
+   "dependencies": [],
+   "priority": 0,
+   "label": "projA",
+   "status": {
+    "Done": {
+     "enqueued_at": "2026-11-21T09:33:44.986469200-08:00",
+     "start": "2026-11-21T09:33:45.134473900-08:00",
+     "end": "2026-11-21T09:33:47.608746800-08:00",
+     "result": "Success"
+    }
+   }
+  },
+  "1": {
+   "id": 1,
+   "created_at": "2026-11-21T09:33:45.137890-08:00",
+   "original_command": "echo bad; exit 3",
+   "command": "echo bad; exit 3",
+   "path": "C:\\Users\\Admin",
+   "envs": {},
+   "group": "tqprobe",
+   "dependencies": [],
+   "priority": 0,
+   "label": "projB",
+   "status": {
+    "Done": {
+     "enqueued_at": "2026-11-21T09:33:45.137881800-08:00",
+     "start": "2026-11-21T09:33:47.799574-08:00",
+     "end": "2026-11-21T09:33:50.895206400-08:00",
+     "result": {
+      "Failed": 3
+     }
+    }
+   }
+  },
+  "2": {
+   "id": 2,
+   "created_at": "2026-11-21T09:33:49.729529500-08:00",
+   "original_command": "Start-Sleep 30",
+   "command": "Start-Sleep 30",
+   "path": "C:\\Users\\Admin",
+   "envs": {},
+   "group": "tqprobe",
+   "dependencies": [],
+   "priority": 0,
+   "label": "projA",
+   "status": {
+    "Done": {
+     "enqueued_at": "2026-11-21T09:33:49.729522700-08:00",
+     "start": "2026-11-21T09:33:50.981409500-08:00",
+     "end": "2026-11-21T09:33:51.906681800-08:00",
+     "result": {
+      "Failed": 1
+     }
+    }
+   }
+  },
+  "3": {
+   "id": 3,
+   "created_at": "2026-11-21T09:33:53.982510600-08:00",
+   "original_command": "Start-Sleep 20",
+   "command": "Start-Sleep 20",
+   "path": "C:\\Users\\Admin",
+   "envs": {},
+   "group": "tqprobe",
+   "dependencies": [],
+   "priority": 0,
+   "label": "projA",
+   "status": {
+    "Running": {
+     "enqueued_at": "2026-11-21T09:33:53.982495500-08:00",
+     "start": "2026-11-21T09:33:54.154852600-08:00"
+    }
+   }
+  },
+  "4": {
+   "id": 4,
+   "created_at": "2026-11-21T09:33:54.056444700-08:00",
+   "original_command": "echo queued",
+   "command": "echo queued",
+   "path": "C:\\Users\\Admin",
+   "envs": {},
+   "group": "tqprobe",
+   "dependencies": [],
+   "priority": 0,
+   "label": "projB",
+   "status": {
+    "Queued": {
+     "enqueued_at": "2026-11-21T09:33:54.056438300-08:00"
+    }
+   }
+  },
+  "5": {
+   "id": 5,
+   "created_at": "2026-11-21T09:33:54.161280900-08:00",
+   "original_command": "echo stashed",
+   "command": "echo stashed",
+   "path": "C:\\Users\\Admin",
+   "envs": {},
+   "group": "tqprobe",
+   "dependencies": [],
+   "priority": 0,
+   "label": "projB",
+   "status": {
+    "Stashed": {
+     "enqueue_at": null
+    }
+   }
+  }
+ },
+ "groups": {
+  "default": {
+   "status": "Running",
+   "parallel_tasks": 1
+  },
+  "tqprobe": {
+   "status": "Running",
+   "parallel_tasks": 1
+  }
+ }
+}
