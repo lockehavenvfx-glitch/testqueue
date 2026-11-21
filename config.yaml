@@ -7,7 +7,7 @@ lanes:
     parallel: 1                  # must stay 1: one GPU
     wait_timeout_seconds: 7200   # how long a job waits in its slot for RAM/VRAM
   cpu:
-    parallel: 1                  # raise when the machine has RAM to spare
+    parallel: 2                  # raise when the machine has RAM to spare
     wait_timeout_seconds: 3600
 
 resources:
