@@ -68,6 +68,23 @@ the rules.
 The live view is the check: when a session runs tests, a job appears under
 its project name.
 
+## If Claude runs out of tokens (or every session is closed)
+
+The queue keeps going. Pueue and `tq` are ordinary programs on this machine
+and use no Claude tokens, so every job already submitted runs to completion,
+one after another, and writes its result file.
+
+What stops is the Claude side:
+
+- No new jobs are submitted, so the queue drains and then sits idle.
+- Nobody reads the results. They wait in `results\<id>.json` and in
+  `tq status`; a session that resumes runs `tq result <id>` for the job IDs
+  it noted and carries on from there.
+- Failed tests are not fixed and resubmitted until a session is running.
+
+You can still drive it by hand from any terminal: `tq status`,
+`tq result <id>`, `tq cancel <id>` and `tq submit ...` need no Claude.
+
 ## Change parallelism and thresholds
 
 Edit `config.yaml`:
