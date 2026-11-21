@@ -1,0 +1,101 @@
+# Test Queue
+
+One shared queue for every Claude Code session on this machine. GPU jobs run
+strictly one at a time; CPU jobs run with a small configurable parallelism.
+[Pueue](https://github.com/Nukesor/pueue) is the engine, `tq` is a thin
+wrapper that adds lanes, a resource guard and a short result file per job.
+
+## Start it
+
+Double-click the **Test Queue** desktop shortcut, or run
+`scripts\launch_testqueue.cmd`. The launcher starts the Pueue daemon if it
+is not already running, makes sure the `gpu` and `cpu` lanes exist with the
+configured parallelism, and shows a live status view. Running it again is
+safe. Closing the window does not stop the daemon or the queue.
+
+## Use it
+
+```
+tq submit --lane gpu --project myproj -- pytest tests/gpu      # prints a job ID, returns at once
+tq submit --lane cpu --project myproj -- pytest -m "not gpu"
+tq submit --lane cpu --project myproj --shell -- npm run build "&&" npm test
+
+tq status                      # everything: running, waiting, queued, passed, failed
+tq status --project myproj     # one project
+tq status --watch              # live view (what the launcher shows)
+tq status --json               # machine-readable
+
+tq result 12                   # short summary: outcome, exit code, failed tests, output tail
+tq result 12 --json            # the raw result file
+tq log 12                      # full output
+tq cancel 12                   # remove a queued job or kill a running one
+```
+
+- A job runs in the directory it was submitted from, with the submitting
+  shell's environment (so an activated virtualenv carries over).
+- Without `--shell` the command runs directly, no shell. With `--shell` the
+  words are joined and run through `cmd.exe`.
+- `tq result` exits 5 while a job is still queued or running, 4 for an
+  unknown ID, 0 once a result exists (whether the job passed or failed).
+- `waiting` in the status view means the job has its lane slot but the
+  machine does not have the configured free RAM/VRAM yet. It re-checks every
+  `poll_interval_seconds` and fails with outcome `resources_timeout`
+  ("resources never freed") after the lane's `wait_timeout_seconds`.
+
+Result files are in `results\<id>.json`. Paste `CLAUDE_SNIPPET.md` into each
+project's `CLAUDE.md` so its session uses the queue.
+
+## Change parallelism and thresholds
+
+Edit `config.yaml`:
+
+| Setting | Meaning |
+| --- | --- |
+| `lanes.cpu.parallel` | CPU jobs at once. Run the launcher again to apply. |
+| `lanes.gpu.parallel` | Must stay 1. |
+| `lanes.<lane>.wait_timeout_seconds` | How long a job waits in its slot for resources. |
+| `resources.min_free_ram_mb` | Free RAM a job needs before it starts (both lanes). |
+| `resources.min_free_vram_mb` | Free VRAM a GPU-lane job needs before it starts. |
+| `resources.poll_interval_seconds` | How often a waiting job re-checks. |
+| `result.log_tail_lines` | Output lines kept in the result file. |
+| `status.refresh_seconds`, `status.max_finished` | Live view refresh and history length. |
+
+Thresholds, timeouts and tail length are read when each job starts, so
+those changes apply to the next job with no restart. Lane parallelism is
+applied by the launcher.
+
+## If the daemon dies
+
+`tq` prints `Pueue daemon is not running` and exits 3. Run the launcher (or
+the shortcut) again. Queued jobs and history are kept in
+`%LOCALAPPDATA%\pueue` and come back. A job that was running when the
+daemon died is not resumed: `tq result <id>` reports it as `runner_error`;
+resubmit it.
+
+To stop the daemon on purpose: `pueue shutdown`.
+
+## Things not to do
+
+- `pueue clean` and `pueue reset` wipe Pueue's history and make job IDs
+  start again from 0. Result files of old jobs stay until a new job reuses
+  the ID.
+- Plain `pueue` commands work alongside `tq`, but tasks added with
+  `pueue add` skip the resource guard and get no result file.
+
+## Where things are
+
+| What | Where |
+| --- | --- |
+| `pueue.exe`, `pueued.exe` (4.0.5) | `C:\Users\Admin\.local\bin` |
+| `tq.exe` | `...\Python310\Scripts` (editable install of this repo) |
+| Pueue state, logs, config | `%LOCALAPPDATA%\pueue`, `%APPDATA%\pueue\pueue.yml` |
+| Job specs and results | `state\jobs\`, `results\` in this repo |
+
+## Develop
+
+```
+.venv\Scripts\python -m pytest tests/contract -q       # no daemon needed
+.venv\Scripts\python -m pytest tests/integration -q -s # live daemon, trivial jobs
+.venv\Scripts\python -m mypy
+```
+The design is in `PLAN.md`, the interfaces in `docs/CONTRACTS.md`.
