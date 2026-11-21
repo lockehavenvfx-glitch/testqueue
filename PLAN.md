@@ -75,9 +75,15 @@ README.md, CLAUDE.md, CLAUDE_SNIPPET.md
 - Dev tools (pytest, mypy) live in `.venv`; only the `testqueue` package
   itself is installed into the global Python.
 
-## Open questions (none blocking)
+## Status (2026-11-21)
 
-1. Start the daemon at Windows login? Not set up; asked at the end.
-2. Default thresholds are 2048 MB free RAM and 2048 MB free VRAM. With VRAM
-   nearly full during the day, GPU jobs will wait (up to the lane timeout)
-   until something releases the card. Tune after a few days of use.
+Built, all acceptance checks passed, and in use by live sessions.
+
+- Start at Windows login: decided no. The desktop shortcut starts it.
+- Sessions are pointed at the queue by the user-level
+  `C:\Users\Admin\.claude\CLAUDE.md` (copy in `docs/GLOBAL_CLAUDE.md`);
+  the per-project `CLAUDE_SNIPPET.md` is optional.
+- Still open: the default thresholds (2048 MB free RAM, 2048 MB free VRAM)
+  and the lane timeouts are guesses; tune them after a few days of use.
+- Not yet exercised live: the launcher starting a stopped daemon, and
+  whether the daemon outlives the session that first started it.

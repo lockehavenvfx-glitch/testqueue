@@ -1,3 +1,7 @@
+<!-- Optional per-project block. The machine-wide rules already live in
+     %USERPROFILE%\.claude\CLAUDE.md (copy: docs/GLOBAL_CLAUDE.md). Paste this into a
+     project's CLAUDE.md when you want to spell out its GPU and CPU tests. -->
+
 ## Running tests: use the shared test queue (`tq`)
 
 This machine runs several Claude Code sessions at once and they share one GPU

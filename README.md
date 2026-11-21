@@ -42,8 +42,31 @@ tq cancel 12                   # remove a queued job or kill a running one
   `poll_interval_seconds` and fails with outcome `resources_timeout`
   ("resources never freed") after the lane's `wait_timeout_seconds`.
 
-Result files are in `results\<id>.json`. Paste `CLAUDE_SNIPPET.md` into each
-project's `CLAUDE.md` so its session uses the queue.
+Result files are in `results\<id>.json`.
+
+- When a job's command exits, or the job is cancelled, every process the
+  command started is killed with it. Tests must not rely on leaving
+  something running in the background.
+- A job whose runner died without writing a result (daemon crash, raw
+  `pueue kill`) is reported by `tq result` as `runner_error`.
+
+## How sessions learn to use it
+
+`tq` is on PATH, so any Claude Code session can call it. What tells them to
+is an instruction, in one of three places:
+
+| Where | Applies to |
+| --- | --- |
+| `C:\Users\Admin\.claude\CLAUDE.md` (user-level, installed 2026-11-21) | Every session started after that date, in any project. A copy is kept in `docs/GLOBAL_CLAUDE.md`; if you change one, change the other. |
+| A project's own `CLAUDE.md`, using `CLAUDE_SNIPPET.md` | That project only. Optional now; useful for stating exactly which of the project's tests are GPU and which are CPU. The global rules defer to it. |
+| A one-line message in a running session | Sessions that were already open and have not re-read their instructions: `Read C:\Users\Admin\.claude\CLAUDE.md and follow it.` |
+
+This is an instruction, not an enforced lock: nothing technically stops a
+session from running a GPU test directly. If one does, tell it to re-read
+the rules.
+
+The live view is the check: when a session runs tests, a job appears under
+its project name.
 
 ## Change parallelism and thresholds
 
@@ -74,6 +97,22 @@ resubmit it.
 
 To stop the daemon on purpose: `pueue shutdown`.
 
+The daemon does not start at Windows login (a deliberate choice); start it
+with the shortcut after a reboot.
+
+Closing the status window with Ctrl+C may show cmd's "Terminate batch job
+(Y/N)?" prompt; either answer closes it and the queue keeps running.
+
+## Set up on a fresh machine
+
+1. Put `pueue.exe` and `pueued.exe` (4.0.5 or later, from the Pueue GitHub
+   releases) in a folder on PATH.
+2. Run `python -m pip install -e .` in this repo with the global Python
+   (puts `tq` on PATH). For development, create `.venv` and install the
+   same plus `pytest mypy types-PyYAML`.
+3. Run `powershell -ExecutionPolicy Bypass -File scripts\create_shortcut.ps1`.
+4. Copy `docs/GLOBAL_CLAUDE.md` to `%USERPROFILE%\.claude\CLAUDE.md`.
+
 ## Things not to do
 
 - `pueue clean` and `pueue reset` wipe Pueue's history and make job IDs
@@ -90,6 +129,8 @@ To stop the daemon on purpose: `pueue shutdown`.
 | `tq.exe` | `...\Python310\Scripts` (editable install of this repo) |
 | Pueue state, logs, config | `%LOCALAPPDATA%\pueue`, `%APPDATA%\pueue\pueue.yml` |
 | Job specs and results | `state\jobs\`, `results\` in this repo |
+| Rules every session loads | `C:\Users\Admin\.claude\CLAUDE.md` (copy: `docs/GLOBAL_CLAUDE.md`) |
+| Desktop shortcut | `Desktop\Test Queue.lnk` (recreate with `scripts\create_shortcut.ps1`) |
 
 ## Develop
 
